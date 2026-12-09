@@ -2,7 +2,6 @@ using Presentation.Validators;
 
 namespace SmartLib.Tests
 {
-    // Окремі правила форми реєстрації; разом їх перевіряє RegistrationViewModelTests
     [Trait("Category", "Unit")]
     public class RegistrationValidatorTests
     {

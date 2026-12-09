@@ -44,6 +44,21 @@ namespace SmartLib.Tests.TestData
             { "  1984  ", LoanedInventory }        // пробіли навколо
         };
 
+        // Повернення у вікні бібліотекаря: днів запізнення → фрагмент повідомлення
+        public static TheoryData<int, string> ReturnMessageCases => new()
+        {
+            { 0, "on time" },
+            { 1, "1 day late" },
+            { 5, "5 days late" }
+        };
+
+        // Примірники, які не можна повернути: вільний і списаний
+        public static TheoryData<string> NotReturnableInventories => new()
+        {
+            AvailableInventory,
+            WrittenOffInventory
+        };
+
         public static TheoryData<CopyStatus, string> StatusCases => new()
         {
             { CopyStatus.Available, AvailableInventory },

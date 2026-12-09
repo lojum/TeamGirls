@@ -321,6 +321,175 @@ namespace SmartLib.Tests.Services
             Assert.Equal(LogLevel.Warning, entry.Level);
         }
 
+        // Повернення: примірник уже виданий читачу (InMemory не виконує тригер, тому статус ставимо самі)
+        private static (SmartLibDbContext Db, LoanService Service, Loan Loan) ArrangeReturn(
+            DateTime? dueDate = null, UserRole issuerRole = UserRole.Librarian, bool issuerActive = true,
+            ListLogger<LoanService>? logger = null, params IInterceptor[] interceptors)
+        {
+            var (db, service, copy) = Arrange(CopyStatus.OnLoan, issuerRole: issuerRole, issuerActive: issuerActive,
+                logger: logger, interceptors: interceptors);
+            var reader = db.Users.Single(u => u.Email == UserTestData.ReaderEmail);
+            var loan = TestDb.AddLoan(db, copy, reader, ReturnLoanedAt, dueDate ?? ExpectedDueDate);
+            return (db, service, loan);
+        }
+
+        [Fact]
+        public async Task ReturnBook_ActiveLoan_SetsReturnedAtToNow()
+        {
+            // Arrange
+            var (db, service, loan) = ArrangeReturn();
+
+            // Act
+            var returned = await service.ReturnBookAsync(InventoryNumber, LibrarianId);
+
+            // Assert
+            Assert.Equal(loan.LoanId, returned.LoanId);
+            Assert.Equal(Now.UtcDateTime, (await db.Loans.SingleAsync()).ReturnedAt);
+        }
+
+        [Theory]
+        [MemberData(nameof(ReturnOverdueCases), MemberType = typeof(LoanTestData))]
+        public async Task ReturnBook_RaisesEventWithDaysOverdue(DateTime dueDate, int expectedDaysOverdue)
+        {
+            // Arrange
+            var (_, service, _) = ArrangeReturn(dueDate);
+            ReturnEventArgs? raised = null;
+            service.BookReturned += (_, e) => raised = e;
+
+            // Act
+            await service.ReturnBookAsync($" {InventoryNumber} ", LibrarianId);
+
+            // Assert
+            Assert.NotNull(raised);
+            Assert.Equal(BookTitle, raised.BookTitle);
+            Assert.Equal(UserTestData.ReaderName, raised.ReaderName);
+            Assert.Equal(expectedDaysOverdue, raised.DaysOverdue);
+        }
+
+        [Fact]
+        public async Task ReturnBook_CopyNotOnLoan_ThrowsAndRaisesNoEvent()
+        {
+            // Arrange: примірник є, але активної видачі немає
+            var (_, service, _) = Arrange();
+            var raised = false;
+            service.BookReturned += (_, _) => raised = true;
+
+            // Act
+            var ex = await Assert.ThrowsAsync<LoanException>(
+                () => service.ReturnBookAsync(InventoryNumber, LibrarianId));
+
+            // Assert
+            Assert.Contains(NotOnLoanMessage, ex.Message);
+            Assert.False(raised);
+        }
+
+        [Fact]
+        public async Task ReturnBook_AlreadyReturned_Throws()
+        {
+            // Arrange
+            var (_, service, _) = ArrangeReturn();
+            await service.ReturnBookAsync(InventoryNumber, LibrarianId);
+
+            // Act & Assert: повторне повернення того самого примірника
+            var ex = await Assert.ThrowsAsync<LoanException>(
+                () => service.ReturnBookAsync(InventoryNumber, LibrarianId));
+            Assert.Contains(NotOnLoanMessage, ex.Message);
+        }
+
+        [Fact]
+        public async Task ReturnBook_UnknownInventoryNumber_Throws()
+        {
+            // Arrange
+            var (_, service, _) = ArrangeReturn();
+
+            // Act
+            var ex = await Assert.ThrowsAsync<LoanException>(
+                () => service.ReturnBookAsync(UnknownInventoryNumber, LibrarianId));
+
+            // Assert
+            Assert.Contains(CopyNotFoundMessage, ex.Message);
+        }
+
+        [Theory]
+        [MemberData(nameof(EmptyInventoryNumbers), MemberType = typeof(LoanTestData))]
+        public async Task ReturnBook_EmptyInventoryNumber_Throws(string inventoryNumber)
+        {
+            // Arrange
+            var (db, service, _) = ArrangeReturn();
+
+            // Act & Assert
+            await Assert.ThrowsAsync<LoanException>(() => service.ReturnBookAsync(inventoryNumber, LibrarianId));
+            Assert.Null((await db.Loans.SingleAsync()).ReturnedAt);
+        }
+
+        // Повертати може лише активний бібліотекар: читач, адміністратор і неактивний бібліотекар отримують відмову
+        [Theory]
+        [MemberData(nameof(NotAllowedIssuers), MemberType = typeof(LoanTestData))]
+        public async Task ReturnBook_NotActiveLibrarian_IsDenied(UserRole role, bool isActive)
+        {
+            // Arrange
+            var (db, service, _) = ArrangeReturn(issuerRole: role, issuerActive: isActive);
+
+            // Act
+            var ex = await Assert.ThrowsAsync<LoanException>(
+                () => service.ReturnBookAsync(InventoryNumber, LibrarianId));
+
+            // Assert: видача лишилася активною
+            Assert.Contains(NotLibrarianReturnMessage, ex.Message);
+            Assert.Null((await db.Loans.SingleAsync()).ReturnedAt);
+        }
+
+        [Fact]
+        public async Task ReturnBook_UnknownLibrarianId_IsDenied()
+        {
+            // Arrange
+            var (_, service, _) = ArrangeReturn();
+
+            // Act
+            var ex = await Assert.ThrowsAsync<LoanException>(
+                () => service.ReturnBookAsync(InventoryNumber, UnknownLibrarianId));
+
+            // Assert
+            Assert.Contains(NotLibrarianReturnMessage, ex.Message);
+        }
+
+        [Fact]
+        public async Task ReturnBook_Success_WritesInformationWithoutPersonalData()
+        {
+            // Arrange
+            var logger = new ListLogger<LoanService>();
+            var (_, service, _) = ArrangeReturn(logger: logger);
+
+            // Act
+            await service.ReturnBookAsync(InventoryNumber, LibrarianId);
+
+            // Assert
+            var entry = Assert.Single(logger.Entries);
+            Assert.Equal(LogLevel.Information, entry.Level);
+            Assert.Contains(InventoryNumber, entry.Message);
+            Assert.DoesNotContain(UserTestData.ReaderEmail, entry.Message);
+            Assert.DoesNotContain(UserTestData.ReaderName, entry.Message);
+        }
+
+        [Fact]
+        public async Task ReturnBook_DatabaseError_IsLoggedRethrownAndLoanStaysActive()
+        {
+            // Arrange
+            var logger = new ListLogger<LoanService>();
+            var failure = new ThrowOnSaveInterceptor(new InvalidOperationException("connection lost"));
+            var (_, service, loan) = ArrangeReturn(logger: logger, interceptors: failure);
+            failure.Enabled = true;
+
+            // Act
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                () => service.ReturnBookAsync(InventoryNumber, LibrarianId));
+
+            // Assert: зміна відкочена в контексті, збій записано в журнал
+            Assert.Null(loan.ReturnedAt);
+            var error = Assert.Single(logger.Entries, e => e.Level == LogLevel.Error);
+            Assert.IsType<InvalidOperationException>(error.Exception);
+        }
+
         [Fact]
         public async Task GetActiveLoans_ReturnsOnlyReadersUnreturnedLoans()
         {

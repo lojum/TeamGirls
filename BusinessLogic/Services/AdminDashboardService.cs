@@ -42,7 +42,6 @@ public sealed class AdminDashboardService : IAdminDashboardService
         }
         catch (Exception exception)
         {
-            // Вікно адміністратора покаже зрозуміле повідомлення, а подробиці збою лишаються в журналі
             _logger.LogError(exception, "Failed to load the admin dashboard");
             throw;
         }

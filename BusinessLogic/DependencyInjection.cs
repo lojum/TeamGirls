@@ -33,7 +33,6 @@ public static class DependencyInjection
         return services;
     }
 
-    // Спільні налаштування підключення: їх використовують і застосунок, і інтеграційні тести
     public static NpgsqlDataSource CreateDataSource(string connectionString)
     {
         var dataSourceBuilder = new NpgsqlDataSourceBuilder(connectionString);

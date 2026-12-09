@@ -39,8 +39,6 @@ namespace DataAccess
             modelBuilder.Entity<Fine>().ToTable("fines");
             modelBuilder.Entity<Location>().ToTable("locations");
 
-            // Явно задаємо колонки таблиць зв'язку: інакше EF шукає
-            // authors_author_id / books_book_id, яких у schema.sql немає
             modelBuilder.Entity<Book>()
                 .HasMany(b => b.Authors)
                 .WithMany(a => a.Books)
@@ -59,7 +57,6 @@ namespace DataAccess
                     left => left.HasOne<Book>().WithMany().HasForeignKey("book_id"),
                     join => join.ToTable("book_genres"));
 
-            // У базі ці колонки мають тип DATE, а не timestamptz
             modelBuilder.Entity<Loan>().Property(l => l.DueDate).HasColumnType("date");
             modelBuilder.Entity<BookCopy>().Property(c => c.AcquiredAt).HasColumnType("date");
             modelBuilder.Entity<BookCopy>().Property(c => c.WrittenOffAt).HasColumnType("date");

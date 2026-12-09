@@ -13,7 +13,6 @@ public interface ILibrarianDashboardService
     Task<IReadOnlyList<LoanActivity>> GetRecentActivityAsync(int count = LibrarianDashboardService.RecentActivityCount);
 }
 
-// Примірник книги для таблиці бібліотекаря; DueDate заповнений, якщо примірник виданий
 public sealed record CopySummary(
     long CopyId,
     string InventoryNumber,
@@ -79,7 +78,6 @@ public sealed class LibrarianDashboardService : ILibrarianDashboardService
                 string.Join(", ", c.Book.Authors.Select(a => a.FullName)),
                 c.Book.Isbn,
                 string.Join(", ", c.Book.Genres.Select(g => g.Name)),
-                // Активна видача важливіша за збережений статус: його оновлює тригер бази
                 isOnLoan ? CopyStatus.OnLoan : c.Status,
                 isOnLoan ? dueDate : null);
         }).ToList();
@@ -108,7 +106,6 @@ public sealed class LibrarianDashboardService : ILibrarianDashboardService
             .ToListAsync();
     }
 
-    // Збій бази записуємо в журнал з назвою дії, а вікно покаже користувачеві зрозуміле повідомлення
     private async Task<T> LogFailureAsync<T>(Func<Task<T>> query, string action)
     {
         try
@@ -122,7 +119,6 @@ public sealed class LibrarianDashboardService : ILibrarianDashboardService
         }
     }
 
-    // Фільтр таблиці: пошук за назвою, автором, ISBN або інвентарним номером і за статусом
     public static IEnumerable<CopySummary> Filter(IEnumerable<CopySummary> copies, string? search, CopyStatus? status)
     {
         if (status is not null)

@@ -33,13 +33,11 @@ namespace BusinessLogic.Services
             }
             catch (Exception exception)
             {
-                // Інтерфейс покаже користувачеві зрозуміле повідомлення, а подробиці збою лишаються в журналі
                 _logger.LogError(exception, "Failed to load the book catalog (search: {Query})", query);
                 throw;
             }
         }
 
-        // Фільтр винесено окремо, щоб його можна було перевірити модульними тестами без бази
         public static IQueryable<BookCatalogView> ApplySearch(IQueryable<BookCatalogView> books, string? query)
         {
             if (string.IsNullOrWhiteSpace(query))

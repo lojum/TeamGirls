@@ -9,8 +9,10 @@ namespace SmartLib.Tests.Helpers
     public sealed class FakeLoanService : ILoanService
     {
         public event BookLoanedEventHandler? BookLoaned;
+        public event BookReturnedEventHandler? BookReturned;
 
         public Exception? ExceptionToThrow { get; set; }
+        public (string InventoryNumber, long LibrarianId)? LastReturn { get; private set; }
         public List<ReaderLoanSummary> ActiveLoans { get; } = new();
         public (string InventoryNumber, string ReaderEmail, long LibrarianId, int LoanDays)? LastIssue { get; private set; }
 
@@ -25,6 +27,24 @@ namespace SmartLib.Tests.Helpers
             BookLoaned?.Invoke(this, new LoanEventArgs { BookTitle = "Кобзар", ReaderName = "Олена Бондаренко", DueDate = dueDate });
             return Task.FromResult(new Loan { DueDate = dueDate });
         }
+
+        public Task<Loan> ReturnBookAsync(string inventoryNumber, long librarianId)
+        {
+            LastReturn = (inventoryNumber, librarianId);
+            if (ExceptionToThrow is not null)
+                throw ExceptionToThrow;
+
+            BookReturned?.Invoke(this, new ReturnEventArgs
+            {
+                BookTitle = "1984",
+                ReaderName = "Іван Ковальчук",
+                ReturnedAt = new DateTime(2026, 10, 28),
+                DaysOverdue = DaysOverdueOnReturn
+            });
+            return Task.FromResult(new Loan { ReturnedAt = new DateTime(2026, 10, 28) });
+        }
+
+        public int DaysOverdueOnReturn { get; set; }
 
         public Task<IReadOnlyList<ReaderLoanSummary>> GetActiveLoansAsync(long readerId) =>
             Task.FromResult<IReadOnlyList<ReaderLoanSummary>>(ActiveLoans);

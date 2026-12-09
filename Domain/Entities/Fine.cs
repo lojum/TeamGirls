@@ -2,7 +2,6 @@ using System;
 
 namespace Domain.Entities
 {
-    // Штраф за прострочену видачу (таблиця fines)
     public class Fine
     {
         public long FineId { get; set; }

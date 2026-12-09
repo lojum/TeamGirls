@@ -76,6 +76,7 @@
 
     <Window.InputBindings>
         <KeyBinding Key="F5" Command="{Binding IssueBookCommand}"/>
+        <KeyBinding Key="F6" Command="{Binding ReturnBookCommand}"/>
     </Window.InputBindings>
 
     <DockPanel LastChildFill="True">
@@ -143,6 +144,9 @@
                     <Button Content="＋  New Book" Style="{StaticResource ToolbarButtonStyle}"/>
                     <Button Content="⇧  Import ISBN" Style="{StaticResource ToolbarButtonStyle}"/>
                     <Button Content="▣  Delete Selected" Style="{StaticResource ToolbarButtonStyle}"/>
+                    <Button Content="↩  Return Selected (F6)" Style="{StaticResource ToolbarButtonStyle}"
+                            Command="{Binding ReturnBookCommand}"
+                            ToolTip="Select a checked-out copy in the table, then click to register its return"/>
                     <Button Content="⟳  Refresh Grid" Style="{StaticResource ToolbarButtonStyle}" Command="{Binding RefreshCommand}"/>
                     <Button Content="⇩  Export to CSV" Style="{StaticResource ToolbarButtonStyle}"/>
                 </StackPanel>
