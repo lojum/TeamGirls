@@ -68,5 +68,12 @@ namespace SmartLib.Tests.Services
         {
             Assert.Equal(new[] { "Без автора" }, Search("без"));
         }
+
+        [Fact]
+        public void Search_HugeQuery_IsTruncatedAndDoesNotFail()
+        {
+            Assert.True(BookTestData.HugeQuery.Length > BookService.MaxQueryLength);
+            Assert.Empty(Search(BookTestData.HugeQuery));
+        }
     }
 }

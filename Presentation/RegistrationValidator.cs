@@ -2,7 +2,6 @@ using System.Text.RegularExpressions;
 
 namespace Presentation.Validators
 {
-    // Правила форми реєстрації в одному місці: їх використовують і кнопка, і повідомлення під полями
     public static class RegistrationValidator
     {
         private static readonly Regex EmailPattern = new(

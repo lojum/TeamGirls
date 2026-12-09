@@ -38,12 +38,19 @@ namespace BusinessLogic.Services
             }
         }
 
+        // Довжину пошукового запиту обмежуємо: надвеликий рядок не дає кращого пошуку, а лише навантажує базу
+        public const int MaxQueryLength = 200;
+
         public static IQueryable<BookCatalogView> ApplySearch(IQueryable<BookCatalogView> books, string? query)
         {
             if (string.IsNullOrWhiteSpace(query))
                 return books;
 
-            var lowerQuery = query.Trim().ToLower();
+            var trimmed = query.Trim();
+            if (trimmed.Length > MaxQueryLength)
+                trimmed = trimmed[..MaxQueryLength];
+
+            var lowerQuery = trimmed.ToLower();
 
             return books.Where(b =>
                 b.Title.ToLower().Contains(lowerQuery) ||

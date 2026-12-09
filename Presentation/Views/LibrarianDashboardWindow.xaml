@@ -97,18 +97,8 @@
 
         <Menu DockPanel.Dock="Top" Background="#F8F8F8" BorderBrush="#D4D5D6" BorderThickness="0,0,0,1">
             <MenuItem Header="_File">
-                <MenuItem Header="New Book"/>
-                <Separator/>
                 <MenuItem Header="Log Out" Command="{Binding LogOutCommand}"/>
             </MenuItem>
-            <MenuItem Header="_Edit"/>
-            <MenuItem Header="_View"/>
-            <MenuItem Header="_Patrons"/>
-            <MenuItem Header="_Inventory"/>
-            <MenuItem Header="_Catalog"/>
-            <MenuItem Header="_Reports"/>
-            <MenuItem Header="_Tools"/>
-            <MenuItem Header="_Help"/>
         </Menu>
 
         <Border DockPanel.Dock="Bottom" Background="#F8F8F8" BorderBrush="#C8CACC" BorderThickness="0,1,0,0" Padding="10,7">
@@ -141,24 +131,17 @@
         <Border DockPanel.Dock="Top" Background="#F7F7F7" BorderBrush="#D0D2D4" BorderThickness="0,0,0,1" Padding="10,7">
             <DockPanel LastChildFill="True">
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
-                    <Button Content="＋  New Book" Style="{StaticResource ToolbarButtonStyle}"/>
-                    <Button Content="⇧  Import ISBN" Style="{StaticResource ToolbarButtonStyle}"/>
-                    <Button Content="▣  Delete Selected" Style="{StaticResource ToolbarButtonStyle}"/>
                     <Button Content="↩  Return Selected (F6)" Style="{StaticResource ToolbarButtonStyle}"
                             Command="{Binding ReturnBookCommand}"
                             ToolTip="Select a checked-out copy in the table, then click to register its return"/>
                     <Button Content="⟳  Refresh Grid" Style="{StaticResource ToolbarButtonStyle}" Command="{Binding RefreshCommand}"/>
-                    <Button Content="⇩  Export to CSV" Style="{StaticResource ToolbarButtonStyle}"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
                     <TextBlock Text="Quick Search:" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <TextBox Width="220" Height="28" Padding="7,3" VerticalContentAlignment="Center"
                              Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                              ToolTip="Search by title, author, ISBN or inventory number"/>
-                    <Button Content="⌕  Search" Margin="5,0,12,0"
-                            Background="{StaticResource AccentBrush}" Foreground="White"
-                            BorderThickness="0" Padding="12,0" Height="28" Cursor="Hand"/>
-                    <TextBlock Text="Status:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBlock Text="Status:" VerticalAlignment="Center" Margin="12,0,6,0"/>
                     <ComboBox Width="125" Height="28" ItemsSource="{Binding StatusFilters}"
                               SelectedItem="{Binding SelectedStatus, UpdateSourceTrigger=PropertyChanged}"/>
                 </StackPanel>
@@ -286,20 +269,8 @@
                 </Border>
             </StackPanel>
 
-            <Grid Grid.Column="0" Grid.Row="1" Margin="0,8,0,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <TextBlock Text="{Binding PageSummary}" Foreground="#55595E" VerticalAlignment="Center"/>
-                <StackPanel Grid.Column="1" Orientation="Horizontal">
-                    <Button Content="|◀" Padding="8,3" Margin="3,0" ToolTip="First page"/>
-                    <Button Content="◀ Prev" Padding="8,3" Margin="3,0"/>
-                    <TextBlock Text="{Binding PageNumber}" MinWidth="24" TextAlignment="Center" VerticalAlignment="Center"/>
-                    <Button Content="Next ▶" Padding="8,3" Margin="3,0"/>
-                    <Button Content="▶|" Padding="8,3" Margin="3,0" ToolTip="Last page"/>
-                </StackPanel>
-            </Grid>
+            <TextBlock Grid.Column="0" Grid.Row="1" Margin="0,8,0,0"
+                       Text="{Binding PageSummary}" Foreground="#55595E" VerticalAlignment="Center"/>
         </Grid>
     </DockPanel>
 </Window>
