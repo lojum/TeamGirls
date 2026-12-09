@@ -95,7 +95,11 @@ namespace SmartLib.Tests.ViewModels
             else if (role == UserRole.Reader)
                 Assert.Equal((LoginTestData.TestUserName, LoginTestData.TestUserId), navigation.LastReader);
             else
+            {
+                // Id адміністратора передається в панель: без нього розділ Reports не завантажиться
                 Assert.Equal(LoginTestData.TestUserName, navigation.LastAdminName);
+                Assert.Equal(LoginTestData.TestUserId, navigation.LastAdminId);
+            }
         }
     }
 }

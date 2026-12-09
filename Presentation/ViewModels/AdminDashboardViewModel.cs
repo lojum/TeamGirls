@@ -1,9 +1,9 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Windows;
 using System.Windows.Data;
 using System.Windows.Input;
 using BusinessLogic.Services;
+using Domain.Entities;
 using Presentation.Commands;
 using Presentation.Services;
 
@@ -14,6 +14,7 @@ namespace Presentation.ViewModels
         private const int PageSize = 10;
         private readonly IAdminDashboardService _dashboardService;
         private readonly IWindowNavigationService _navigationService;
+        private readonly IReportService? _reportService;
         private int _currentPage;
         private string _searchText = string.Empty;
         private string _selectedOverdueFilter = "0";
@@ -25,6 +26,9 @@ namespace Presentation.ViewModels
         public ObservableCollection<DebtorRow> DebtorsPage { get; } = new();
         public ObservableCollection<CatalogRow> Catalog { get; } = new();
         public ObservableCollection<ReaderRow> Readers { get; } = new();
+        public ObservableCollection<PopularBookReportView> PopularBooksReport { get; } = new();
+        public ObservableCollection<MonthlyLoanReportView> MonthlyLoansReport { get; } = new();
+        public ObservableCollection<LoansByGenreReportView> LoansByGenreReport { get; } = new();
         public ICollectionView CatalogView { get; }
         public ICollectionView ReadersView { get; }
 
@@ -37,6 +41,8 @@ namespace Presentation.ViewModels
         public string ActiveReaders { get; private set; } = "0";
         public string OverdueItems { get; private set; } = "0";
         public string CurrentAdminName { get; private set; } = string.Empty;
+        public long CurrentUserId { get; private set; }
+        public string ReportsMessage { get; private set; } = string.Empty;
 
         public string ActiveSection
         {
@@ -55,6 +61,7 @@ namespace Presentation.ViewModels
                 OnPropertyChanged(nameof(IsCatalog));
                 OnPropertyChanged(nameof(IsReaders));
                 OnPropertyChanged(nameof(IsSettings));
+                OnPropertyChanged(nameof(IsReports));
             }
         }
 
@@ -63,6 +70,7 @@ namespace Presentation.ViewModels
         public bool IsCatalog => ActiveSection == "Catalog";
         public bool IsReaders => ActiveSection == "Readers";
         public bool IsSettings => ActiveSection == "Settings";
+        public bool IsReports => ActiveSection == "Reports";
 
         public string SearchText
         {
@@ -121,10 +129,12 @@ namespace Presentation.ViewModels
 
         public AdminDashboardViewModel(
             IAdminDashboardService dashboardService,
-            IWindowNavigationService navigationService)
+            IWindowNavigationService navigationService,
+            IReportService? reportService = null)
         {
             _dashboardService = dashboardService;
             _navigationService = navigationService;
+            _reportService = reportService;
             CatalogView = CollectionViewSource.GetDefaultView(Catalog);
             ReadersView = CollectionViewSource.GetDefaultView(Readers);
             CatalogView.Filter = FilterCatalog;
@@ -147,6 +157,12 @@ namespace Presentation.ViewModels
         {
             CurrentAdminName = adminName;
             OnPropertyChanged(nameof(CurrentAdminName));
+        }
+
+        public void SetCurrentUser(long userId, string adminName)
+        {
+            CurrentUserId = userId;
+            SetAdminName(adminName);
         }
 
         public async Task LoadAsync()
@@ -192,6 +208,62 @@ namespace Presentation.ViewModels
             CatalogView.Refresh();
             ReadersView.Refresh();
             UpdateDebtorPage();
+            await LoadReportsAsync();
+        }
+
+        public async Task LoadReportsAsync()
+        {
+            if (_reportService is null || CurrentUserId <= 0)
+            {
+                return;
+            }
+
+            IReadOnlyList<PopularBookReportView> popular;
+            IReadOnlyList<MonthlyLoanReportView> monthly;
+            IReadOnlyList<LoansByGenreReportView> byGenre;
+            try
+            {
+                popular = await _reportService.GetPopularBooksAsync(CurrentUserId);
+                monthly = await _reportService.GetMonthlyLoansAsync(CurrentUserId);
+                byGenre = await _reportService.GetLoansByGenreAsync(CurrentUserId);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // Помилка звітів не повинна ламати решту панелі: показуємо повідомлення в розділі Reports
+                ShowReportsMessage("Reports are available to administrators only.");
+                return;
+            }
+            catch (Exception)
+            {
+                ShowReportsMessage("Could not load reports from the database. Try again later.");
+                return;
+            }
+
+            ShowReportsMessage(string.Empty);
+
+            PopularBooksReport.Clear();
+            foreach (var item in popular)
+            {
+                PopularBooksReport.Add(item);
+            }
+
+            MonthlyLoansReport.Clear();
+            foreach (var item in monthly)
+            {
+                MonthlyLoansReport.Add(item);
+            }
+
+            LoansByGenreReport.Clear();
+            foreach (var item in byGenre)
+            {
+                LoansByGenreReport.Add(item);
+            }
+        }
+
+        private void ShowReportsMessage(string message)
+        {
+            ReportsMessage = message;
+            OnPropertyChanged(nameof(ReportsMessage));
         }
 
         private bool MatchesSearch(DebtorRow debtor) =>
@@ -238,7 +310,7 @@ namespace Presentation.ViewModels
         }
 
         private static bool IsSupportedSection(string section) =>
-            section is "Dashboard" or "Catalog" or "Readers" or "Debtors" or "Settings";
+            section is "Dashboard" or "Catalog" or "Readers" or "Debtors" or "Settings" or "Reports";
 
         private void OnPropertyChanged(string propertyName) =>
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
