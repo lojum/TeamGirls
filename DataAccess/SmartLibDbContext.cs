@@ -79,7 +79,7 @@ namespace DataAccess
             modelBuilder.Entity<BookCatalogView>()
                 .HasNoKey()
                 .ToView("v_book_catalog");
-            
+
             modelBuilder.Entity<PopularBookReportView>(entity =>
             {
                 entity.HasNoKey();
