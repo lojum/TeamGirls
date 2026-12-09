@@ -8,11 +8,13 @@
 
 ## 1. Автоматичні тести на `main` (CI)
 
-- **Модульні та інтеграційні тести:** загалом пройдено **265** тестів (`0` помилок) — `SmartLib.Tests` та `SmartLib.IntegrationTests` (з `Testcontainers.PostgreSql` `4.17.0` та `postgres:16-alpine`).
+- **Модульні тести (`SmartLib.Tests`):** **280** пройдено, `0` помилок.
+- **Інтеграційні тести (`SmartLib.IntegrationTests`, справжня PostgreSQL 16):** **56** пройдено, `0` помилок.
+- **Разом:** **336** тестів, усі зелені.
 - **Покриття `BusinessLogic`:** **94.5%** (поріг у CI: `85%`).
 - **Загальне покриття коду (MultiReport, 3 збірки: `BusinessLogic`, `DataAccess`, `Domain`):** line coverage **92.5%** (`698` з `754` рядків), branch coverage **93%** (`160` з `172` гілок); окремо по збірках: `BusinessLogic` — **94.5%**, `DataAccess` — **100%**, `Domain` — **72%**.
-- **Посилання на зелений запуск CI (після PR #105):** https://github.com/lojum/TeamGirls/actions/runs/48381182663 (останній зелений запуск на `main` після злиття PR #108 — CI #73, коміт `0780c5e`).
-- **Вкладення / скріншоти:** скріншот зелених джоб CI, звіт покриття (`Summary` та `Coverage` по збірках) та вкладка *Security and quality* (CodeQL, Dependabot alerts, Secret scanning та Security policy увімкнені, активних попереджень немає).
+- **Зелений запуск CI на `main` після злиття PR #108 (коміт `0780c5e`):** https://github.com/lojum/TeamGirls/actions/runs/48389559432 — усі 5 завдань CI успішні, у журналі покриття: `BusinessLogic line coverage: 94.5% (minimum 85%)`.
+- **Вкладка Security and quality:** CodeQL, Dependabot alerts, Secret scanning і Security policy увімкнені, активних попереджень немає. [Скріншоти CI, звіту покриття й вкладки Security — додати в презентацію або в папку `documents/` і дати тут посилання.]
 
 ### Перевірка застарілих NuGet-пакетів (`dotnet list package --outdated`)
 
@@ -23,7 +25,7 @@
 - **DataAccess (`net8.0`):** `EFCore.NamingConventions` (`8.0.3` → `11.0.0`), `Microsoft.EntityFrameworkCore` (`8.0.34` → `11.0.1`), `Microsoft.Extensions.DependencyInjection` (`8.0.1` → `11.0.1`), `Npgsql.EntityFrameworkCore.PostgreSQL` (`8.0.11` → `11.0.0`).
 - **Domain:** оновлень немає.
 - **SmartLib.Tests (`net8.0-windows7.0`):** `coverlet.collector` (`6.0.4` → `10.1.1`), `Microsoft.EntityFrameworkCore.InMemory` (`8.0.34` → `11.0.1`), `Microsoft.NET.Test.Sdk` (`17.10.0` → `18.13.0`), `xunit` (`2.8.1` → `2.9.3`), `xunit.runner.visualstudio` (`2.8.1` → `4.0.2`).
-- **SmartLib.IntegrationTests (`net8.0`):** `coverlet.collector` (`6.0.4` → `10.1.1`), `Microsoft.NET.Test.Sdk` (`17.10.0` → `18.13.0`), `Testcontainers.PostgreSql` (`4.4.0` → `4.17.0` — оновлено у 9-му спринті), `xunit` (`2.8.1` → `2.9.3`), `xunit.runner.visualstudio` (`2.8.1` → `4.0.2`).
+- **SmartLib.IntegrationTests (`net8.0`):** `coverlet.collector` (`6.0.4` → `10.1.1`), `Microsoft.NET.Test.Sdk` (`17.10.0` → `18.13.0`), `xunit` (`2.8.1` → `2.9.3`), `xunit.runner.visualstudio` (`2.8.1` → `4.0.2`).
 
 ---
 
@@ -66,5 +68,5 @@
 ## 5. Знайдені проблеми та висновок
 
 - **Критичні помилки:** відсутні.
-- **Перевірка після внесення останніх змін (PR #104, #108):** після злиття змін інтерфейсу (додавання книги, керування кнопками панелей, оновлення UI) усі 5 джоб CI (`Build & unit tests`, `Integration tests (PostgreSQL)`, `Code style`, `NuGet vulnerability audit`, `Coverage report & threshold`) та CodeQL на `main` пройшли успішно без регресій.
-- **Висновок:** автоматичні тести на `main` (265 тестів) і всі перевірки CI та безпеки пройдено успішно, покриття `BusinessLogic` становить **94.5%** (вище порогу `85%`), вразливих NuGet-пакетів немає, ручний чек-лист і вимоги продуктивності виконано; критичних помилок не виявлено.
+- **Перевірка після внесення останніх змін (PR #104, #108):** після злиття змін інтерфейсу (додавання книги, керування кнопками панелей, оновлення UI) усі 5 завдань CI (`Build & unit tests`, `Integration tests (PostgreSQL)`, `Code style`, `NuGet vulnerability audit`, `Coverage report & threshold`) та CodeQL на `main` пройшли успішно без регресій.
+- **Висновок:** автоматичні тести на `main` (280 модульних + 56 інтеграційних) і всі перевірки CI та безпеки пройдено успішно, покриття `BusinessLogic` становить **94.5%** (вище порогу `85%`), вразливих NuGet-пакетів немає, ручний чек-лист і вимоги продуктивності виконано; критичних помилок не виявлено.
