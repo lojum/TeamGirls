@@ -1,0 +1,83 @@
+<Window x:Class="Presentation.Views.NewBookWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SmartLib — New Book"
+        Width="520"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="White"
+        FontFamily="Segoe UI">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+        <Style x:Key="LabelStyle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#30343A"/>
+            <Setter Property="Margin" Value="0,10,0,4"/>
+        </Style>
+        <Style x:Key="HintStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Foreground" Value="#73777D"/>
+            <Setter Property="Margin" Value="0,2,0,0"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Padding" Value="6,4"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+    </Window.Resources>
+
+    <StackPanel Margin="20">
+        <TextBlock Text="＋  Add a New Book" FontSize="16" FontWeight="Bold" Foreground="#30343A"/>
+        <TextBlock Text="The book is saved with its first copy, available for loan." Style="{StaticResource HintStyle}"/>
+
+        <TextBlock Text="Title *" Style="{StaticResource LabelStyle}"/>
+        <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}"/>
+
+        <TextBlock Text="Author(s) *" Style="{StaticResource LabelStyle}"/>
+        <TextBox Text="{Binding Authors, UpdateSourceTrigger=PropertyChanged}"/>
+        <TextBlock Text="Separate several authors with commas." Style="{StaticResource HintStyle}"/>
+
+        <TextBlock Text="Genre(s)" Style="{StaticResource LabelStyle}"/>
+        <TextBox Text="{Binding Genres, UpdateSourceTrigger=PropertyChanged}"/>
+        <TextBlock Text="Separate several genres with commas." Style="{StaticResource HintStyle}"/>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="2*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Year *" Style="{StaticResource LabelStyle}"/>
+                <TextBox Text="{Binding Year, UpdateSourceTrigger=PropertyChanged}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="ISBN" Style="{StaticResource LabelStyle}"/>
+                <TextBox Text="{Binding Isbn, UpdateSourceTrigger=PropertyChanged}"/>
+            </StackPanel>
+        </Grid>
+        <TextBlock Text="Year 1000–2100. ISBN: 10 or 13 digits, dashes allowed (optional)." Style="{StaticResource HintStyle}"/>
+
+        <TextBlock Text="Publisher" Style="{StaticResource LabelStyle}"/>
+        <TextBox Text="{Binding Publisher, UpdateSourceTrigger=PropertyChanged}"/>
+
+        <TextBlock Text="Inventory number of the first copy *" Style="{StaticResource LabelStyle}"/>
+        <TextBox Text="{Binding InventoryNumber, UpdateSourceTrigger=PropertyChanged}"/>
+        <TextBlock Text="For example INV-09001 (up to 30 characters, must be unique)." Style="{StaticResource HintStyle}"/>
+
+        <Border Margin="0,14,0,0" Padding="10,8" Background="#FDECEC" BorderBrush="#F3B7B7" BorderThickness="1"
+                Visibility="{Binding HasErrors, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <TextBlock Text="{Binding ErrorText}" Foreground="#B42318" TextWrapping="Wrap"/>
+        </Border>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Cancel" Height="32" Padding="14,0" Margin="0,0,8,0" IsCancel="True"
+                    Background="#F5F5F5" BorderBrush="#C8CACC"/>
+            <Button Content="✓  Save Book" Height="32" Padding="14,0" IsDefault="True"
+                    Background="#0879D9" Foreground="White" BorderThickness="0" FontWeight="SemiBold"
+                    Command="{Binding SaveCommand}"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

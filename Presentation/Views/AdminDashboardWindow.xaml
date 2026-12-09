@@ -318,6 +318,7 @@
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="48"/>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
                     <Grid Grid.Row="0" Margin="16,0">
@@ -336,7 +337,53 @@
                                  FontSize="11"
                                  ToolTip="Search by title or author"/>
                     </Grid>
-                    <DataGrid Grid.Row="1" ItemsSource="{Binding CatalogView}"
+                    <!-- Списання примірника: лише адміністратор; право перевіряє BookManagementService -->
+                    <Border Grid.Row="1" Margin="16,0,16,12" Padding="12,10" Background="#F7F9FB"
+                            BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="4"
+                            DataContext="{Binding WriteOff}">
+                        <StackPanel>
+                            <TextBlock Text="Write off a copy" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <TextBox Width="150" Height="30" Padding="8,0" VerticalContentAlignment="Center"
+                                         Text="{Binding InventoryNumber, UpdateSourceTrigger=PropertyChanged}"
+                                         ToolTip="Inventory number, e.g. INV-00101"/>
+                                <TextBox Width="280" Height="30" Padding="8,0" Margin="8,0,0,0" VerticalContentAlignment="Center"
+                                         Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}"
+                                         ToolTip="Reason (optional), e.g. damaged"/>
+                                <Button Content="Write Off" Margin="8,0,0,0" Padding="14,0" Height="30"
+                                        Background="#E5484D" Foreground="White" BorderThickness="0" Cursor="Hand"
+                                        Click="ConfirmWriteOff">
+                                    <Button.Style>
+                                        <Style TargetType="Button">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                                                    <Setter Property="IsEnabled" Value="False"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                            </StackPanel>
+                            <TextBlock Text="Inventory number and reason. Only an available copy can be written off."
+                                       FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
+                            <TextBlock Text="{Binding Message}" FontSize="11" Margin="0,6,0,0" TextWrapping="Wrap">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#1F9D55"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsError}" Value="True">
+                                                <Setter Property="Foreground" Value="#E5484D"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Message}" Value="">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+                    <DataGrid Grid.Row="2" ItemsSource="{Binding CatalogView}"
                               AutoGenerateColumns="False" IsReadOnly="True"
                               CanUserAddRows="False" CanUserDeleteRows="False"
                               CanUserResizeRows="False" BorderThickness="0"

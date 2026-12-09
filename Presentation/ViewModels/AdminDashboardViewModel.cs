@@ -42,6 +42,9 @@ namespace Presentation.ViewModels
         public string OverdueItems { get; private set; } = "0";
         public string CurrentAdminName { get; private set; } = string.Empty;
         public long CurrentUserId { get; private set; }
+
+        // Списання примірника (розділ Catalog); null, якщо сервіс фонду не підключено
+        public WriteOffViewModel? WriteOff { get; }
         public string ReportsMessage { get; private set; } = string.Empty;
 
         public string ActiveSection
@@ -128,8 +131,14 @@ namespace Presentation.ViewModels
         public AdminDashboardViewModel(
             IAdminDashboardService dashboardService,
             IWindowNavigationService navigationService,
-            IReportService? reportService = null)
+            IReportService? reportService = null,
+            IBookManagementService? bookService = null)
         {
+            if (bookService is not null)
+            {
+                WriteOff = new WriteOffViewModel(bookService, () => CurrentUserId, LoadAsync);
+            }
+
             _dashboardService = dashboardService;
             _navigationService = navigationService;
             _reportService = reportService;

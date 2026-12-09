@@ -23,5 +23,21 @@ namespace Presentation.Views
                 }
             };
         }
+
+        private async void ConfirmWriteOff(object sender, RoutedEventArgs e)
+        {
+            if (sender is not FrameworkElement { DataContext: WriteOffViewModel { IsBusy: false } form })
+            {
+                return;
+            }
+
+            var number = form.InventoryNumber.Trim();
+            if (number.Length == 0 ||
+                MessageBox.Show(this, $"Write off copy {number}?", "Confirm write-off",
+                    MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes)
+            {
+                await form.WriteOffAsync();
+            }
+        }
     }
 }

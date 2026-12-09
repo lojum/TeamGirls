@@ -56,6 +56,8 @@ namespace Presentation
                 services.AddBusinessLogic(Configuration);
                 services.AddSingleton<IWindowNavigationService, WindowNavigationService>();
                 services.AddSingleton<IErrorNotifier, MessageBoxErrorNotifier>();
+                services.AddSingleton<IBookDialogService, BookDialogService>();
+                services.AddTransient<NewBookViewModel>();
                 services.AddSingleton<GlobalExceptionHandler>();
                 services.AddTransient<MainViewModel>();
                 services.AddTransient<LoginViewModel>();

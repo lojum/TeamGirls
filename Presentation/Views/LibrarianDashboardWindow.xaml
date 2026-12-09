@@ -131,6 +131,9 @@
         <Border DockPanel.Dock="Top" Background="#F7F7F7" BorderBrush="#D0D2D4" BorderThickness="0,0,0,1" Padding="10,7">
             <DockPanel LastChildFill="True">
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                    <Button Content="＋  New Book" Style="{StaticResource ToolbarButtonStyle}"
+                            Command="{Binding AddBookCommand}"
+                            ToolTip="Add a new book with its first copy"/>
                     <Button Content="↩  Return Selected (F6)" Style="{StaticResource ToolbarButtonStyle}"
                             Command="{Binding ReturnBookCommand}"
                             ToolTip="Select a checked-out copy in the table, then click to register its return"/>

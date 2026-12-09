@@ -209,6 +209,26 @@ namespace SmartLib.Tests.ViewModels
             Assert.DoesNotContain(ErrorHandlingTestData.TechnicalMessage, viewModel.StatusMessage);
         }
 
+        [Theory]
+        [MemberData(nameof(AddBookDialogResults), MemberType = typeof(LibrarianTestData))]
+        public async Task AddBook_OpensDialogForLibrarianAndReloadsOnlyWhenSaved(bool saved, int expectedLoads)
+        {
+            // Arrange
+            var dialog = new FakeBookDialogService { Result = saved };
+            var dashboard = new FakeLibrarianDashboardService { Copies = Copies(), Readers = Readers() };
+            var viewModel = new LibrarianDashboardViewModel(dashboard, new FakeLoanService(), new FakeNavigationService(),
+                new FixedTimeProvider(LoanTestData.Now), dialog);
+            viewModel.SetLibrarian(LibrarianName, LibrarianId);
+
+            // Act
+            await viewModel.AddBookAsync();
+
+            // Assert: у вікно передано id бібліотекаря; після збереження таблицю оновлено
+            Assert.Equal(LibrarianId, dialog.LastUserId);
+            Assert.Equal(expectedLoads, dashboard.LoadCount);
+            Assert.Equal(saved, viewModel.StatusMessage.Contains("New book added"));
+        }
+
         [Fact]
         public void CalculatedDueDate_UsesSelectedDuration()
         {
