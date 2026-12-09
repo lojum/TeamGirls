@@ -7,7 +7,7 @@ namespace Domain.Entities
         public long LoanId { get; set; }
         public long CopyId { get; set; }
         public long ReaderId { get; set; }
-        public long? LibrarianId { get; set; } // Може бути null
+        public long? LibrarianId { get; set; } 
         public DateTime LoanedAt { get; set; } = DateTime.UtcNow;
         public DateTime DueDate { get; set; }
         public DateTime? ReturnedAt { get; set; }

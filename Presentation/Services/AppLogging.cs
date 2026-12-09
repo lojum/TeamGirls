@@ -5,7 +5,6 @@ using Serilog.Events;
 
 namespace Presentation.Services;
 
-// Журнал застосунку: текстовий файл на кожен день у %LOCALAPPDATA%\SmartLib\logs (поза репозиторієм)
 public static class AppLogging
 {
     public const string FileNamePattern = "smartlib-.log";
@@ -17,7 +16,6 @@ public static class AppLogging
     public static Logger CreateLogger(string directory) =>
         new LoggerConfiguration()
             .MinimumLevel.Information()
-            // Службові повідомлення EF Core і .NET (зокрема тексти SQL-запитів) пишемо лише від рівня Warning
             .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
             .Enrich.FromLogContext()
             .WriteTo.File(

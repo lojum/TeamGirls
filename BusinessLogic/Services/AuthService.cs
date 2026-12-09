@@ -22,9 +22,6 @@ namespace BusinessLogic.Services
             _context = context;
             _logger = logger ?? NullLogger<AuthService>.Instance;
         }
-
-        // Унікальний індекс у базі побудований на lower(email),
-        // тому email завжди порівнюємо без урахування регістру
         public static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();
 
         public async Task<User?> AuthenticateAsync(string email, string password)
@@ -45,7 +42,6 @@ namespace BusinessLogic.Services
                 throw;
             }
 
-            // Персональні дані (email, пароль, хеш) у журнал не пишемо: лише id користувача, якщо він існує, і причину
             if (user == null)
             {
                 _logger.LogWarning("Failed sign-in: account not found");

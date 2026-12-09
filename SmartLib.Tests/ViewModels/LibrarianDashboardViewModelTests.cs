@@ -118,6 +118,97 @@ namespace SmartLib.Tests.ViewModels
             Assert.True(viewModel.IsError);
         }
 
+        [Theory]
+        [MemberData(nameof(ReturnMessageCases), MemberType = typeof(LibrarianTestData))]
+        public async Task ReturnBook_CheckedOutCopySelected_CallsServiceAndShowsMessage(int daysOverdue, string expectedText)
+        {
+            // Arrange
+            var (viewModel, loans, dashboard) = Arrange();
+            await viewModel.LoadAsync();
+            loans.DaysOverdueOnReturn = daysOverdue;
+            viewModel.SelectedBook = viewModel.Books.Single(b => b.BookId == LoanedInventory);
+
+            // Act
+            await viewModel.ReturnBookAsync();
+
+            // Assert: передано інвентарний номер і id бібліотекаря, дані перезавантажено
+            Assert.Equal((LoanedInventory, LibrarianId), loans.LastReturn);
+            Assert.False(viewModel.IsError);
+            Assert.Contains("returned by", viewModel.StatusMessage);
+            Assert.Contains(expectedText, viewModel.StatusMessage);
+            Assert.Null(viewModel.SelectedBook);
+            Assert.Equal(2, dashboard.LoadCount);
+        }
+
+        [Theory]
+        [MemberData(nameof(NotReturnableInventories), MemberType = typeof(LibrarianTestData))]
+        public async Task ReturnBook_CopyNotCheckedOut_DoesNotCallService(string inventoryNumber)
+        {
+            // Arrange
+            var (viewModel, loans, _) = Arrange();
+            await viewModel.LoadAsync();
+            viewModel.SelectedBook = viewModel.Books.Single(b => b.BookId == inventoryNumber);
+
+            // Act
+            await viewModel.ReturnBookAsync();
+
+            // Assert
+            Assert.False(viewModel.CanReturnSelected);
+            Assert.Null(loans.LastReturn);
+            Assert.True(viewModel.IsError);
+        }
+
+        [Fact]
+        public async Task ReturnBook_NothingSelected_DoesNotCallService()
+        {
+            // Arrange
+            var (viewModel, loans, _) = Arrange();
+            await viewModel.LoadAsync();
+
+            // Act
+            await viewModel.ReturnBookAsync();
+
+            // Assert
+            Assert.False(viewModel.CanReturnSelected);
+            Assert.Null(loans.LastReturn);
+            Assert.True(viewModel.IsError);
+        }
+
+        [Fact]
+        public async Task ReturnBook_LoanException_ShowsServiceMessage()
+        {
+            // Arrange
+            var (viewModel, loans, _) = Arrange();
+            await viewModel.LoadAsync();
+            viewModel.SelectedBook = viewModel.Books.Single(b => b.BookId == LoanedInventory);
+            loans.ExceptionToThrow = new LoanException(LoanTestData.NotLibrarianReturnMessage);
+
+            // Act
+            await viewModel.ReturnBookAsync();
+
+            // Assert
+            Assert.True(viewModel.IsError);
+            Assert.Equal(LoanTestData.NotLibrarianReturnMessage, viewModel.StatusMessage);
+        }
+
+        [Fact]
+        public async Task ReturnBook_UnexpectedError_ShowsFriendlyMessage()
+        {
+            // Arrange
+            var (viewModel, loans, _) = Arrange();
+            await viewModel.LoadAsync();
+            viewModel.SelectedBook = viewModel.Books.Single(b => b.BookId == LoanedInventory);
+            loans.ExceptionToThrow = new InvalidOperationException(ErrorHandlingTestData.TechnicalMessage);
+
+            // Act
+            await viewModel.ReturnBookAsync();
+
+            // Assert: технічний текст винятку користувач не бачить
+            Assert.True(viewModel.IsError);
+            Assert.Contains("Could not save the return", viewModel.StatusMessage);
+            Assert.DoesNotContain(ErrorHandlingTestData.TechnicalMessage, viewModel.StatusMessage);
+        }
+
         [Fact]
         public void CalculatedDueDate_UsesSelectedDuration()
         {

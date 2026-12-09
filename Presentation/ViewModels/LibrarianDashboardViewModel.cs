@@ -45,6 +45,7 @@ public sealed class LibrarianDashboardViewModel : INotifyPropertyChanged
         _selectedDuration = LoanDurations.Single(d => d.Days == LoanService.LoanPeriodDays);
 
         IssueBookCommand = new RelayCommand(async _ => await IssueBookAsync());
+        ReturnBookCommand = new RelayCommand(async _ => await ReturnBookAsync(), _ => CanReturnSelected);
         ResetFormCommand = new RelayCommand(_ => ResetForm());
         RefreshCommand = new RelayCommand(async _ => await LoadAsync());
         LogOutCommand = new RelayCommand(_ => _navigationService.ShowMain());
@@ -109,8 +110,17 @@ public sealed class LibrarianDashboardViewModel : INotifyPropertyChanged
     public LibrarianBookRow? SelectedBook
     {
         get => _selectedBook;
-        set => SetProperty(ref _selectedBook, value);
+        set
+        {
+            if (SetProperty(ref _selectedBook, value))
+            {
+                OnPropertyChanged(nameof(CanReturnSelected));
+            }
+        }
     }
+
+    // Повернути можна лише виданий примірник, обраний у таблиці
+    public bool CanReturnSelected => !IsBusy && SelectedBook?.Status == LibrarianBookRow.CheckedOutText;
 
     public string StatusMessage
     {
@@ -127,7 +137,13 @@ public sealed class LibrarianDashboardViewModel : INotifyPropertyChanged
     public bool IsBusy
     {
         get => _isBusy;
-        private set => SetProperty(ref _isBusy, value);
+        private set
+        {
+            if (SetProperty(ref _isBusy, value))
+            {
+                OnPropertyChanged(nameof(CanReturnSelected));
+            }
+        }
     }
 
     public string CalculatedDueDate =>
@@ -160,6 +176,7 @@ public sealed class LibrarianDashboardViewModel : INotifyPropertyChanged
     ];
 
     public ICommand IssueBookCommand { get; }
+    public ICommand ReturnBookCommand { get; }
     public ICommand ResetFormCommand { get; }
     public ICommand RefreshCommand { get; }
     public ICommand LogOutCommand { get; }
@@ -252,6 +269,59 @@ public sealed class LibrarianDashboardViewModel : INotifyPropertyChanged
         {
             ShowStatus(successMessage, isError: false);
         }
+    }
+
+    public async Task ReturnBookAsync()
+    {
+        if (IsBusy)
+        {
+            return;
+        }
+
+        if (SelectedBook is null || SelectedBook.Status != LibrarianBookRow.CheckedOutText)
+        {
+            ShowStatus("Select a checked-out copy in the table first.", isError: true);
+            return;
+        }
+
+        IsBusy = true;
+        _loanService.BookReturned += OnBookReturned;
+        try
+        {
+            await _loanService.ReturnBookAsync(SelectedBook.BookId, _librarianId);
+        }
+        catch (LoanException ex)
+        {
+            ShowStatus(ex.Message, isError: true);
+            return;
+        }
+        catch (Exception)
+        {
+            ShowStatus("Could not save the return to the database. Try again later.", isError: true);
+            return;
+        }
+        finally
+        {
+            _loanService.BookReturned -= OnBookReturned;
+            IsBusy = false;
+        }
+
+        // Як і після видачі: оновлюємо таблицю й історію, але лишаємо повідомлення про успіх
+        var successMessage = StatusMessage;
+        SelectedBook = null;
+        await LoadAsync();
+        if (!IsError)
+        {
+            ShowStatus(successMessage, isError: false);
+        }
+    }
+
+    private void OnBookReturned(object sender, ReturnEventArgs e)
+    {
+        var overdue = e.DaysOverdue > 0
+            ? $" Returned {e.DaysOverdue} {(e.DaysOverdue == 1 ? "day" : "days")} late."
+            : " Returned on time.";
+        ShowStatus($"\"{e.BookTitle}\" returned by {e.ReaderName}.{overdue}", isError: false);
     }
 
     private void OnBookLoaned(object sender, LoanEventArgs e)

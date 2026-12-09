@@ -143,6 +143,45 @@ namespace SmartLib.IntegrationTests.Tests
             Assert.Equal("available", await Db.ScalarAsync<string>(CopyStatusSql, ("inv", AvailableInventory)));
         }
 
+        // Повернення через LoanService: тригер повертає примірнику статус available, і його можна видати знову
+        [Fact]
+        public async Task ReturnBook_ViaLoanService_TriggerMarksCopyAvailableAndCopyCanBeIssuedAgain()
+        {
+            // Arrange: INV-00201 у тестових даних уже виданий
+            await using var context = Db.CreateContext();
+            var service = new LoanService(context, TimeProvider.System);
+            var librarianId = await UserIdAsync(LibrarianEmail);
+
+            // Act
+            await service.ReturnBookAsync(LoanedInventory, librarianId);
+
+            // Assert: читаємо результат окремими запитами, а не через EF
+            Assert.Equal("available", await Db.ScalarAsync<string>(CopyStatusSql, ("inv", LoanedInventory)));
+            Assert.Equal(0L, await Db.ScalarAsync<long>(
+                "SELECT count(*) FROM loans l JOIN book_copies c USING (copy_id) " +
+                "WHERE c.inventory_number = @inv AND l.returned_at IS NULL", ("inv", LoanedInventory)));
+
+            await using var secondContext = Db.CreateContext();
+            await new LoanService(secondContext, TimeProvider.System)
+                .IssueBookAsync(LoanedInventory, OtherReaderEmail, librarianId);
+            Assert.Equal("on_loan", await Db.ScalarAsync<string>(CopyStatusSql, ("inv", LoanedInventory)));
+        }
+
+        [Fact]
+        public async Task ReturnBook_ByAdminInsteadOfLibrarian_IsRejectedAndLoanStaysActive()
+        {
+            // Arrange
+            await using var context = Db.CreateContext();
+            var service = new LoanService(context, TimeProvider.System);
+            var adminId = await UserIdAsync(AdminEmail);
+
+            // Act
+            await Assert.ThrowsAsync<LoanException>(() => service.ReturnBookAsync(LoanedInventory, adminId));
+
+            // Assert
+            Assert.Equal("on_loan", await Db.ScalarAsync<string>(CopyStatusSql, ("inv", LoanedInventory)));
+        }
+
         private Task<long> UserIdAsync(string email) =>
             Db.ScalarAsync<long>("SELECT user_id FROM users WHERE email = @email", ("email", email));
     }

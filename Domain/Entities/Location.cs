@@ -2,7 +2,6 @@ using System.Collections.Generic;
 
 namespace Domain.Entities
 {
-    // Місце зберігання примірників: зал і стелаж (таблиця locations)
     public class Location
     {
         public int LocationId { get; set; }

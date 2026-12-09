@@ -59,6 +59,29 @@ namespace SmartLib.Tests.TestData
 
         public const string InvalidDurationMessage = "Loan duration must be between 1 and 60 days";
 
+        // Повернення: повідомлення сервісу
+        public const string NotOnLoanMessage = "This copy is not on loan";
+        public const string NotLibrarianReturnMessage = "Only an active librarian can return books";
+
+        // Видача для перевірки повернення: видано за 10 днів до Now
+        public static readonly DateTime ReturnLoanedAt = new(2026, 10, 18, 9, 0, 0, DateTimeKind.Utc);
+
+        // Термін повернення відносно Now (28.10) і очікувана кількість днів запізнення
+        public static TheoryData<DateTime, int> ReturnOverdueCases => new()
+        {
+            { new DateTime(2026, 11, 1), 0 },   // повернули раніше терміну
+            { new DateTime(2026, 10, 28), 0 },  // повернули в останній день
+            { new DateTime(2026, 10, 27), 1 },  // на 1 день пізніше
+            { new DateTime(2026, 10, 18), 10 }  // на 10 днів пізніше
+        };
+
+        // Порожній інвентарний номер при поверненні
+        public static TheoryData<string> EmptyInventoryNumbers => new()
+        {
+            "",
+            "   "
+        };
+
         // Порожній інвентарний номер або email
         public static TheoryData<string, string> EmptyInputs => new()
         {
