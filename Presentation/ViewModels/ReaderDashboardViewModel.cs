@@ -108,7 +108,7 @@ namespace Presentation.ViewModels
 
         public string SectionTitle => SelectedSection switch
         {
-            "Favorites" => "Your favorites",
+            "Favorites" => "Your favorites (this session only)",
             "My Loans" => "Your loans",
             "My Account" => "My account",
             _ => "Book Search"
