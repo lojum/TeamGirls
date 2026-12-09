@@ -114,4 +114,41 @@ namespace SmartLib.Tests.Helpers
             return Task.FromResult(UserToReturn);
         }
     }
+
+    // Fake сервісу фонду: запам'ятовує виклики і за потреби кидає заданий виняток
+    public sealed class FakeBookManagementService : IBookManagementService
+    {
+        public Exception? ExceptionToThrow { get; set; }
+        public (NewBookRequest Request, long UserId)? LastAdd { get; private set; }
+        public (string InventoryNumber, string? Reason, long UserId)? LastWriteOff { get; private set; }
+
+        public Task<BookCopy> AddBookAsync(NewBookRequest request, long userId)
+        {
+            LastAdd = (request, userId);
+            if (ExceptionToThrow is not null)
+                throw ExceptionToThrow;
+            return Task.FromResult(new BookCopy { InventoryNumber = request.InventoryNumber });
+        }
+
+        public Task<BookCopy> WriteOffCopyAsync(string inventoryNumber, string? reason, long userId)
+        {
+            LastWriteOff = (inventoryNumber, reason, userId);
+            if (ExceptionToThrow is not null)
+                throw ExceptionToThrow;
+            return Task.FromResult(new BookCopy { InventoryNumber = inventoryNumber });
+        }
+    }
+
+    // Замість модального вікна «New Book»: повертає заданий результат і рахує відкриття
+    public sealed class FakeBookDialogService : IBookDialogService
+    {
+        public bool Result { get; set; }
+        public long? LastUserId { get; private set; }
+
+        public bool ShowNewBookDialog(long userId)
+        {
+            LastUserId = userId;
+            return Result;
+        }
+    }
 }

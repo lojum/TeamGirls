@@ -52,6 +52,13 @@ namespace SmartLib.Tests.TestData
             { 5, "5 days late" }
         };
 
+        // Вікно «New Book»: (книгу збережено?, скільки разів перезавантажено дані)
+        public static TheoryData<bool, int> AddBookDialogResults => new()
+        {
+            { true, 1 },
+            { false, 0 }
+        };
+
         // Примірники, які не можна повернути: вільний і списаний
         public static TheoryData<string> NotReturnableInventories => new()
         {

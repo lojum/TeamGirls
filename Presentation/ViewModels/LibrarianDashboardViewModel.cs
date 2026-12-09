@@ -17,6 +17,7 @@ public sealed class LibrarianDashboardViewModel : INotifyPropertyChanged
     private readonly ILoanService _loanService;
     private readonly IWindowNavigationService _navigationService;
     private readonly TimeProvider _timeProvider;
+    private readonly IBookDialogService? _bookDialog;
     private readonly List<CopySummary> _allCopies = new();
 
     private string _librarianName = "Librarian";
@@ -36,8 +37,10 @@ public sealed class LibrarianDashboardViewModel : INotifyPropertyChanged
         ILibrarianDashboardService dashboardService,
         ILoanService loanService,
         IWindowNavigationService navigationService,
-        TimeProvider timeProvider)
+        TimeProvider timeProvider,
+        IBookDialogService? bookDialog = null)
     {
+        _bookDialog = bookDialog;
         _dashboardService = dashboardService;
         _loanService = loanService;
         _navigationService = navigationService;
@@ -48,6 +51,7 @@ public sealed class LibrarianDashboardViewModel : INotifyPropertyChanged
         ReturnBookCommand = new RelayCommand(async _ => await ReturnBookAsync(), _ => CanReturnSelected);
         ResetFormCommand = new RelayCommand(_ => ResetForm());
         RefreshCommand = new RelayCommand(async _ => await LoadAsync());
+        AddBookCommand = new RelayCommand(async _ => await AddBookAsync(), _ => _bookDialog is not null && !IsBusy);
         LogOutCommand = new RelayCommand(_ => _navigationService.ShowMain());
     }
 
@@ -178,6 +182,7 @@ public sealed class LibrarianDashboardViewModel : INotifyPropertyChanged
     public ICommand ReturnBookCommand { get; }
     public ICommand ResetFormCommand { get; }
     public ICommand RefreshCommand { get; }
+    public ICommand AddBookCommand { get; }
     public ICommand LogOutCommand { get; }
 
     public void SetLibrarian(string librarianName, long librarianId)
@@ -312,6 +317,26 @@ public sealed class LibrarianDashboardViewModel : INotifyPropertyChanged
         if (!IsError)
         {
             ShowStatus(successMessage, isError: false);
+        }
+    }
+
+    // Вікно «New Book»; після збереження оновлюємо таблицю, щоб новий примірник з'явився одразу
+    public async Task AddBookAsync()
+    {
+        if (_bookDialog is null || IsBusy)
+        {
+            return;
+        }
+
+        if (!_bookDialog.ShowNewBookDialog(_librarianId))
+        {
+            return;
+        }
+
+        await LoadAsync();
+        if (!IsError)
+        {
+            ShowStatus("New book added. Its copy is now available for loan.", isError: false);
         }
     }
 
