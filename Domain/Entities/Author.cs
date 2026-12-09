@@ -6,7 +6,7 @@ namespace Domain.Entities
     {
         public long AuthorId { get; set; }
         public string FullName { get; set; } = string.Empty;
-        public short? BirthYear { get; set; } 
+        public short? BirthYear { get; set; }
         public string? Country { get; set; }
 
         public virtual ICollection<Book> Books { get; set; } = new List<Book>();
