@@ -5,10 +5,11 @@ namespace Presentation.Views
 {
     public partial class AdminDashboardWindow : Window
     {
-        public AdminDashboardWindow(string currentAdminName, AdminDashboardViewModel viewModel)
+        public AdminDashboardWindow(string currentAdminName, long adminId, AdminDashboardViewModel viewModel)
         {
             InitializeComponent();
-            viewModel.SetAdminName(currentAdminName);
+            // Id адміністратора потрібен звітам: ReportService перевіряє роль у сервісі
+            viewModel.SetCurrentUser(adminId, currentAdminName);
             DataContext = viewModel;
             Loaded += async (_, _) =>
             {

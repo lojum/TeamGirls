@@ -17,8 +17,8 @@ public sealed class WindowNavigationService : IWindowNavigationService
     public void ShowLogin() => NavigateTo<LoginWindow>();
     public void ShowRegistration() => NavigateTo<RegistrationWindow>();
 
-    public void ShowAdminDashboard(string adminName) =>
-        NavigateTo<AdminDashboardWindow>(adminName);
+    public void ShowAdminDashboard(string adminName, long adminId) =>
+        NavigateTo<AdminDashboardWindow>(adminName, adminId);
 
     public void ShowLibrarianDashboard(string librarianName, long librarianId) =>
         NavigateTo<LibrarianDashboardWindow>(librarianName, librarianId);

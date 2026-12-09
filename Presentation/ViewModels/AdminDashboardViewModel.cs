@@ -42,6 +42,7 @@ namespace Presentation.ViewModels
         public string OverdueItems { get; private set; } = "0";
         public string CurrentAdminName { get; private set; } = string.Empty;
         public long CurrentUserId { get; private set; }
+        public string ReportsMessage { get; private set; } = string.Empty;
 
         public string ActiveSection
         {
@@ -217,9 +218,28 @@ namespace Presentation.ViewModels
                 return;
             }
 
-            var popular = await _reportService.GetPopularBooksAsync(CurrentUserId);
-            var monthly = await _reportService.GetMonthlyLoansAsync(CurrentUserId);
-            var byGenre = await _reportService.GetLoansByGenreAsync(CurrentUserId);
+            IReadOnlyList<PopularBookReportView> popular;
+            IReadOnlyList<MonthlyLoanReportView> monthly;
+            IReadOnlyList<LoansByGenreReportView> byGenre;
+            try
+            {
+                popular = await _reportService.GetPopularBooksAsync(CurrentUserId);
+                monthly = await _reportService.GetMonthlyLoansAsync(CurrentUserId);
+                byGenre = await _reportService.GetLoansByGenreAsync(CurrentUserId);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // Помилка звітів не повинна ламати решту панелі: показуємо повідомлення в розділі Reports
+                ShowReportsMessage("Reports are available to administrators only.");
+                return;
+            }
+            catch (Exception)
+            {
+                ShowReportsMessage("Could not load reports from the database. Try again later.");
+                return;
+            }
+
+            ShowReportsMessage(string.Empty);
 
             PopularBooksReport.Clear();
             foreach (var item in popular)
@@ -238,6 +258,12 @@ namespace Presentation.ViewModels
             {
                 LoansByGenreReport.Add(item);
             }
+        }
+
+        private void ShowReportsMessage(string message)
+        {
+            ReportsMessage = message;
+            OnPropertyChanged(nameof(ReportsMessage));
         }
 
         private bool MatchesSearch(DebtorRow debtor) =>

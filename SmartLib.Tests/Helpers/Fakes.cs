@@ -78,13 +78,18 @@ namespace SmartLib.Tests.Helpers
     {
         public bool MainShown { get; private set; }
         public string? LastAdminName { get; private set; }
+        public long? LastAdminId { get; private set; }
         public (string Name, long Id)? LastLibrarian { get; private set; }
         public (string Name, long Id)? LastReader { get; private set; }
 
         public void ShowMain() => MainShown = true;
         public void ShowLogin() { }
         public void ShowRegistration() { }
-        public void ShowAdminDashboard(string adminName) => LastAdminName = adminName;
+        public void ShowAdminDashboard(string adminName, long adminId)
+        {
+            LastAdminName = adminName;
+            LastAdminId = adminId;
+        }
         public void ShowLibrarianDashboard(string librarianName, long librarianId) =>
             LastLibrarian = (librarianName, librarianId);
         public void ShowReaderDashboard(string readerName, long readerId) =>

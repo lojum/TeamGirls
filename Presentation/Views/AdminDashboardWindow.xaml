@@ -445,6 +445,18 @@
                     Visibility="{Binding IsReports, Converter={StaticResource BooleanToVisibilityConverter}}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
+                        <TextBlock Text="{Binding ReportsMessage}" Foreground="#E5484D" FontSize="12" Margin="0,0,0,12"
+                                   TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ReportsMessage}" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                         <TextBlock Text="Popular Books (Top 10)" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" Margin="0,0,0,8"/>
                         <DataGrid ItemsSource="{Binding PopularBooksReport}"
                                   AutoGenerateColumns="False" IsReadOnly="True"
