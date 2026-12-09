@@ -100,9 +100,10 @@ namespace SmartLib.IntegrationTests.Tests
         {
             // Arrange
             await using var context = Db.CreateContext();
+            var adminId = await Db.ScalarAsync<long>("SELECT user_id FROM users WHERE email = @email", ("email", AdminEmail));
 
             // Act
-            var snapshot = await new AdminDashboardService(context).GetSnapshotAsync();
+            var snapshot = await new AdminDashboardService(context).GetSnapshotAsync(adminId);
 
             // Assert
             Assert.Equal(BooksCount, snapshot.TotalBooks);
@@ -111,6 +112,19 @@ namespace SmartLib.IntegrationTests.Tests
             Assert.Equal(OverdueReaderName, overdue.ReaderName);
             Assert.Equal(OverdueBookTitle, overdue.BookTitle);
             Assert.InRange(overdue.DaysOverdue, 5, 7);
+        }
+
+        [Fact]
+        public async Task AdminDashboardService_Librarian_IsDenied()
+        {
+            // Arrange
+            await using var context = Db.CreateContext();
+            var librarianId = await Db.ScalarAsync<long>(
+                "SELECT user_id FROM users WHERE email = @email", ("email", LibrarianEmail));
+
+            // Act & Assert: роль перевіряється в сервісі на справжній базі
+            await Assert.ThrowsAsync<UnauthorizedAccessException>(
+                () => new AdminDashboardService(context).GetSnapshotAsync(librarianId));
         }
     }
 }

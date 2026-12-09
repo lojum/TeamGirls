@@ -165,7 +165,7 @@ namespace Presentation.ViewModels
 
         public async Task LoadAsync()
         {
-            var snapshot = await _dashboardService.GetSnapshotAsync();
+            var snapshot = await _dashboardService.GetSnapshotAsync(CurrentUserId);
 
             TotalBooks = snapshot.TotalBooks.ToString("N0");
             ActiveReaders = snapshot.ActiveReaders.ToString("N0");

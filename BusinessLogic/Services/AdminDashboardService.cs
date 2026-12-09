@@ -8,7 +8,7 @@ namespace BusinessLogic.Services;
 
 public interface IAdminDashboardService
 {
-    Task<AdminDashboardSnapshot> GetSnapshotAsync();
+    Task<AdminDashboardSnapshot> GetSnapshotAsync(long userId);
 }
 
 public sealed record OverdueLoanSummary(string ReaderName, string BookTitle, int DaysOverdue);
@@ -34,13 +34,23 @@ public sealed class AdminDashboardService : IAdminDashboardService
         _logger = logger ?? NullLogger<AdminDashboardService>.Instance;
     }
 
-    public async Task<AdminDashboardSnapshot> GetSnapshotAsync()
+    public async Task<AdminDashboardSnapshot> GetSnapshotAsync(long userId)
     {
         try
         {
+            // Панель адміністратора показує дані всіх читачів (email, видачі), тому роль перевіряємо в сервісі,
+            // а не лише вікном входу
+            var isAdmin = await _context.Users
+                .AnyAsync(u => u.UserId == userId && u.Role == UserRole.Admin && u.IsActive);
+            if (!isAdmin)
+            {
+                _logger.LogWarning("Unauthorized attempt to open the admin dashboard by user {UserId}", userId);
+                throw new UnauthorizedAccessException("Only an active administrator can view the admin dashboard.");
+            }
+
             return await LoadSnapshotAsync();
         }
-        catch (Exception exception)
+        catch (Exception exception) when (exception is not UnauthorizedAccessException)
         {
             _logger.LogError(exception, "Failed to load the admin dashboard");
             throw;
