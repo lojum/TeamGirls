@@ -21,8 +21,7 @@ namespace SmartLib.IntegrationTests.Infrastructure
 
             try
             {
-                _container = new PostgreSqlBuilder()
-                    .WithImage("postgres:16-alpine")
+                _container = new PostgreSqlBuilder("postgres:16-alpine")
                     .Build();
                 await _container.StartAsync();
             }
