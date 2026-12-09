@@ -73,7 +73,7 @@ namespace SmartLib.Tests
             public void ShowMain() { }
             public void ShowLogin() { }
             public void ShowRegistration() { }
-            public void ShowAdminDashboard(string adminName) { }
+            public void ShowAdminDashboard(string adminName, long adminId) { }
             public void ShowLibrarianDashboard(string librarianName, long librarianId) { }
             public void ShowReaderDashboard(string readerName, long readerId) { }
         }

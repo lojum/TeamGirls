@@ -88,7 +88,7 @@ namespace Presentation.ViewModels
 
                 if (user.Role == UserRole.Admin)
                 {
-                    _navigationService.ShowAdminDashboard(user.FullName);
+                    _navigationService.ShowAdminDashboard(user.FullName, user.UserId);
                 }
                 else if (user.Role == UserRole.Reader)
                 {

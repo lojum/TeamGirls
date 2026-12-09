@@ -154,6 +154,7 @@
                     <Button Style="{StaticResource SidebarButtonStyle}" Content="Catalog" Tag="&#xE8F1;" Command="{Binding ShowSectionCommand}" CommandParameter="Catalog"/>
                     <Button Style="{StaticResource SidebarButtonStyle}" Content="Readers" Tag="&#xE716;" Command="{Binding ShowSectionCommand}" CommandParameter="Readers"/>
                     <Button Style="{StaticResource SidebarButtonStyle}" Content="Debtors" Tag="&#xE8D4;" Command="{Binding ShowSectionCommand}" CommandParameter="Debtors"/>
+                    <Button Style="{StaticResource SidebarButtonStyle}" Content="Reports" Tag="&#xE9D2;" Command="{Binding ShowSectionCommand}" CommandParameter="Reports"/>
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -303,8 +304,8 @@
                                    Foreground="#8994A0"
                                    VerticalAlignment="Center"/>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                <Button Content="Previous" Padding="10,4" Margin="0,0,6,0" Background="White" BorderBrush="#DDE3E9" BorderThickness="1" FontSize="10" Foreground="#596675" Command="{Binding PreviousPageCommand}" IsEnabled="{Binding CanGoToPreviousPage}"/>
-                                <Button Content="Next" Padding="10,4" Background="White" BorderBrush="#DDE3E9" BorderThickness="1" FontSize="10" Foreground="#596675" Command="{Binding NextPageCommand}" IsEnabled="{Binding CanGoToNextPage}"/>
+                            <Button Content="Previous" Padding="10,4" Margin="0,0,6,0" Background="White" BorderBrush="#DDE3E9" BorderThickness="1" FontSize="10" Foreground="#596675" Command="{Binding PreviousPageCommand}" IsEnabled="{Binding CanGoToPreviousPage}"/>
+                            <Button Content="Next" Padding="10,4" Background="White" BorderBrush="#DDE3E9" BorderThickness="1" FontSize="10" Foreground="#596675" Command="{Binding NextPageCommand}" IsEnabled="{Binding CanGoToNextPage}"/>
                         </StackPanel>
                     </Grid>
                 </Grid>
@@ -326,14 +327,14 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="Catalog" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" VerticalAlignment="Center"/>
                         <TextBox Grid.Column="1"
-                                     Width="220"
-                                     Height="30"
-                                     HorizontalAlignment="Right"
-                                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                                     Padding="8,0"
-                                     VerticalContentAlignment="Center"
-                                     FontSize="11"
-                                     ToolTip="Search by title or author"/>
+                                 Width="220"
+                                 Height="30"
+                                 HorizontalAlignment="Right"
+                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 Padding="8,0"
+                                 VerticalContentAlignment="Center"
+                                 FontSize="11"
+                                 ToolTip="Search by title or author"/>
                     </Grid>
                     <DataGrid Grid.Row="1" ItemsSource="{Binding CatalogView}"
                               AutoGenerateColumns="False" IsReadOnly="True"
@@ -343,12 +344,12 @@
                               ColumnHeaderStyle="{StaticResource TableHeaderStyle}"
                               CellStyle="{StaticResource TableCellStyle}"
                               RowStyle="{StaticResource TableRowStyle}">
-                    <DataGrid.Columns>
+                        <DataGrid.Columns>
                             <DataGridTextColumn Header="BOOK TITLE" Binding="{Binding Title}" Width="2*"/>
                             <DataGridTextColumn Header="AUTHOR(S)" Binding="{Binding Authors}" Width="2*"/>
                             <DataGridTextColumn Header="YEAR" Binding="{Binding PublicationYear}" Width="*"/>
                             <DataGridTextColumn Header="COPIES" Binding="{Binding CopiesCount}" Width="*"/>
-                    </DataGrid.Columns>
+                        </DataGrid.Columns>
                     </DataGrid>
                 </Grid>
             </Border>
@@ -369,14 +370,14 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="Readers" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" VerticalAlignment="Center"/>
                         <TextBox Grid.Column="1"
-                                     Width="220"
-                                     Height="30"
-                                     HorizontalAlignment="Right"
-                                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                                     Padding="8,0"
-                                     VerticalContentAlignment="Center"
-                                     FontSize="11"
-                                     ToolTip="Search by name or email"/>
+                                 Width="220"
+                                 Height="30"
+                                 HorizontalAlignment="Right"
+                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 Padding="8,0"
+                                 VerticalContentAlignment="Center"
+                                 FontSize="11"
+                                 ToolTip="Search by name or email"/>
                     </Grid>
                     <DataGrid Grid.Row="1" ItemsSource="{Binding ReadersView}"
                               AutoGenerateColumns="False" IsReadOnly="True"
@@ -386,14 +387,83 @@
                               ColumnHeaderStyle="{StaticResource TableHeaderStyle}"
                               CellStyle="{StaticResource TableCellStyle}"
                               RowStyle="{StaticResource TableRowStyle}">
-                    <DataGrid.Columns>
+                        <DataGrid.Columns>
                             <DataGridTextColumn Header="READER NAME" Binding="{Binding FullName}" Width="1.5*"/>
                             <DataGridTextColumn Header="EMAIL" Binding="{Binding Email}" Width="2*"/>
                             <DataGridTextColumn Header="STATUS" Binding="{Binding Status}" Width="*"/>
                             <DataGridTextColumn Header="ACTIVE LOANS" Binding="{Binding ActiveLoans}" Width="*"/>
-                    </DataGrid.Columns>
+                        </DataGrid.Columns>
                     </DataGrid>
                 </Grid>
+            </Border>
+
+            <Border Grid.Row="2" Background="White" CornerRadius="4"
+                    BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
+                    Margin="0,18,0,0" Padding="20"
+                    Visibility="{Binding IsReports, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="{Binding ReportsMessage}" Foreground="#E5484D" FontSize="12" Margin="0,0,0,12"
+                                   TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ReportsMessage}" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock Text="Popular Books (Top 10)" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" Margin="0,0,0,8"/>
+                        <DataGrid ItemsSource="{Binding PopularBooksReport}"
+                                  AutoGenerateColumns="False" IsReadOnly="True"
+                                  CanUserAddRows="False" CanUserDeleteRows="False"
+                                  CanUserResizeRows="False" BorderThickness="0"
+                                  Background="White" RowHeaderWidth="0"
+                                  ColumnHeaderStyle="{StaticResource TableHeaderStyle}"
+                                  CellStyle="{StaticResource TableCellStyle}"
+                                  RowStyle="{StaticResource TableRowStyle}"
+                                  Margin="0,0,0,20">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="BOOK TITLE" Binding="{Binding Title}" Width="3*"/>
+                                <DataGridTextColumn Header="LOANS" Binding="{Binding LoansCount}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <TextBlock Text="Loans by Month" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" Margin="0,0,0,8"/>
+                        <DataGrid ItemsSource="{Binding MonthlyLoansReport}"
+                                  AutoGenerateColumns="False" IsReadOnly="True"
+                                  CanUserAddRows="False" CanUserDeleteRows="False"
+                                  CanUserResizeRows="False" BorderThickness="0"
+                                  Background="White" RowHeaderWidth="0"
+                                  ColumnHeaderStyle="{StaticResource TableHeaderStyle}"
+                                  CellStyle="{StaticResource TableCellStyle}"
+                                  RowStyle="{StaticResource TableRowStyle}"
+                                  Margin="0,0,0,20">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="MONTH" Binding="{Binding Month, StringFormat=yyyy-MM}" Width="*"/>
+                                <DataGridTextColumn Header="LOANS" Binding="{Binding LoansCount}" Width="*"/>
+                                <DataGridTextColumn Header="RETURNED" Binding="{Binding ReturnedCount}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <TextBlock Text="Loans by Genre" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" Margin="0,0,0,8"/>
+                        <DataGrid ItemsSource="{Binding LoansByGenreReport}"
+                                  AutoGenerateColumns="False" IsReadOnly="True"
+                                  CanUserAddRows="False" CanUserDeleteRows="False"
+                                  CanUserResizeRows="False" BorderThickness="0"
+                                  Background="White" RowHeaderWidth="0"
+                                  ColumnHeaderStyle="{StaticResource TableHeaderStyle}"
+                                  CellStyle="{StaticResource TableCellStyle}"
+                                  RowStyle="{StaticResource TableRowStyle}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="GENRE" Binding="{Binding Genre}" Width="3*"/>
+                                <DataGridTextColumn Header="LOANS" Binding="{Binding LoansCount}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </ScrollViewer>
             </Border>
         </Grid>
     </Grid>

@@ -16,6 +16,9 @@ namespace DataAccess
         public DbSet<Fine> Fines { get; set; }
         public DbSet<Location> Locations { get; set; }
         public virtual DbSet<BookCatalogView> BookCatalogViews { get; set; }
+        public virtual DbSet<PopularBookReportView> PopularBookReports { get; set; }
+        public virtual DbSet<MonthlyLoanReportView> MonthlyLoanReports { get; set; }
+        public virtual DbSet<LoansByGenreReportView> LoansByGenreReports { get; set; }
 
         public SmartLibDbContext(DbContextOptions<SmartLibDbContext> options) : base(options)
         {
@@ -76,6 +79,25 @@ namespace DataAccess
             modelBuilder.Entity<BookCatalogView>()
                 .HasNoKey()
                 .ToView("v_book_catalog");
+
+            modelBuilder.Entity<PopularBookReportView>(entity =>
+            {
+                entity.HasNoKey();
+                entity.ToView("v_popular_books");
+            });
+
+            modelBuilder.Entity<MonthlyLoanReportView>(entity =>
+            {
+                entity.HasNoKey();
+                entity.ToView("v_monthly_loans");
+                entity.Property(m => m.Month).HasColumnType("date");
+            });
+
+            modelBuilder.Entity<LoansByGenreReportView>(entity =>
+            {
+                entity.HasNoKey();
+                entity.ToView("v_loans_by_genre");
+            });
         }
     }
 }
