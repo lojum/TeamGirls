@@ -54,7 +54,6 @@ namespace Presentation.ViewModels
                 OnPropertyChanged(nameof(IsDebtorsSection));
                 OnPropertyChanged(nameof(IsCatalog));
                 OnPropertyChanged(nameof(IsReaders));
-                OnPropertyChanged(nameof(IsSettings));
             }
         }
 
@@ -62,7 +61,6 @@ namespace Presentation.ViewModels
         public bool IsDebtorsSection => ActiveSection is "Dashboard" or "Debtors";
         public bool IsCatalog => ActiveSection == "Catalog";
         public bool IsReaders => ActiveSection == "Readers";
-        public bool IsSettings => ActiveSection == "Settings";
 
         public string SearchText
         {
@@ -238,7 +236,7 @@ namespace Presentation.ViewModels
         }
 
         private static bool IsSupportedSection(string section) =>
-            section is "Dashboard" or "Catalog" or "Readers" or "Debtors" or "Settings";
+            section is "Dashboard" or "Catalog" or "Readers" or "Debtors";
 
         private void OnPropertyChanged(string propertyName) =>
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));

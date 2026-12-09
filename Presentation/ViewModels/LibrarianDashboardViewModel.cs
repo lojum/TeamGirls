@@ -150,7 +150,6 @@ public sealed class LibrarianDashboardViewModel : INotifyPropertyChanged
         _timeProvider.GetLocalNow().Date.AddDays(SelectedDuration.Days).ToString("yyyy-MM-dd");
 
     public string PageSummary => $"Showing {Books.Count} of {_allCopies.Count} copies";
-    public string PageNumber => "1";
 
     // Усі примірники після фільтра (таблиця) і лише доступні (список для видачі)
     public ObservableCollection<LibrarianBookRow> Books { get; } = new();
