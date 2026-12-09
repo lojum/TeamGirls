@@ -175,12 +175,13 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
+      # Пробіли, відступи й порожні рядки за правилами .editorconfig
       - name: Check formatting
         run: dotnet format whitespace . --folder --verify-no-changes --verbosity normal
 
   security-audit:
     name: NuGet vulnerability audit
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
 
