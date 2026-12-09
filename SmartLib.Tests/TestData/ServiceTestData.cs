@@ -1,3 +1,4 @@
+using Domain.Enums;
 using BusinessLogic.Services;
 
 namespace SmartLib.Tests.TestData
@@ -33,7 +34,22 @@ namespace SmartLib.Tests.TestData
             { typeof(ILoanService), typeof(LoanService) },
             { typeof(IUserService), typeof(UserService) },
             { typeof(IAdminDashboardService), typeof(AdminDashboardService) },
-            { typeof(ILibrarianDashboardService), typeof(LibrarianDashboardService) }
+            { typeof(ILibrarianDashboardService), typeof(LibrarianDashboardService) },
+            { typeof(IReportService), typeof(ReportService) },
+            { typeof(IBookManagementService), typeof(BookManagementService) }
+        };
+
+        // Адміністратор для панелі адміністратора (роль перевіряється в сервісі)
+        public const long AdminId = 500;
+        public const string AdminEmail = "admin@smartlib.ua";
+        public const string AdminName = "Софія Шелеп";
+
+        // Хто не може відкрити панель адміністратора: (роль, активний)
+        public static TheoryData<UserRole, bool> NotAllowedAdmins => new()
+        {
+            { UserRole.Reader, true },
+            { UserRole.Librarian, true },
+            { UserRole.Admin, false }
         };
 
         // AdminDashboardService рахує прострочку від поточної дати

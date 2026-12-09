@@ -18,6 +18,7 @@ namespace SmartLib.Tests.Services
             var reader = TestDb.AddUser(db, UserTestData.ReaderEmail);
             TestDb.AddUser(db, LibrarianTestData.InactiveReaderEmail, isActive: false, fullName: LibrarianTestData.SecondReaderName);
             TestDb.AddUser(db, UserTestData.LibrarianEmail, UserRole.Librarian);
+            TestDb.AddUser(db, AdminEmail, UserRole.Admin, fullName: AdminName, userId: AdminId);
 
             var first = TestDb.AddBook(db, FirstBookTitle, FirstBookAuthor, Genre, PublicationYear);
             var second = TestDb.AddBook(db, SecondBookTitle, SecondBookAuthor, Genre, PublicationYear);
@@ -38,7 +39,7 @@ namespace SmartLib.Tests.Services
             using var db = ArrangeLibrary();
 
             // Act
-            var snapshot = await new AdminDashboardService(db).GetSnapshotAsync();
+            var snapshot = await new AdminDashboardService(db).GetSnapshotAsync(AdminId);
 
             // Assert: повернена й ще не прострочена видачі не рахуються
             Assert.Equal(2, snapshot.TotalBooks);
@@ -55,7 +56,7 @@ namespace SmartLib.Tests.Services
             using var db = ArrangeLibrary();
 
             // Act
-            var snapshot = await new AdminDashboardService(db).GetSnapshotAsync();
+            var snapshot = await new AdminDashboardService(db).GetSnapshotAsync(AdminId);
 
             // Assert
             Assert.Equal(
@@ -74,7 +75,7 @@ namespace SmartLib.Tests.Services
             using var db = ArrangeLibrary();
 
             // Act
-            var snapshot = await new AdminDashboardService(db).GetSnapshotAsync();
+            var snapshot = await new AdminDashboardService(db).GetSnapshotAsync(AdminId);
 
             // Assert: лише читачі (без бібліотекаря), за абеткою; повернена видача не активна
             Assert.Equal(
@@ -89,11 +90,12 @@ namespace SmartLib.Tests.Services
         [Fact]
         public async Task GetSnapshot_EmptyLibrary_ReturnsZeros()
         {
-            // Arrange
+            // Arrange: лише адміністратор, без книг і читачів
             using var db = TestDb.Create();
+            TestDb.AddUser(db, AdminEmail, UserRole.Admin, fullName: AdminName, userId: AdminId);
 
             // Act
-            var snapshot = await new AdminDashboardService(db).GetSnapshotAsync();
+            var snapshot = await new AdminDashboardService(db).GetSnapshotAsync(AdminId);
 
             // Assert
             Assert.Equal(0, snapshot.TotalBooks);
@@ -114,11 +116,30 @@ namespace SmartLib.Tests.Services
             db.Dispose();
 
             // Act
-            await Assert.ThrowsAsync<ObjectDisposedException>(() => service.GetSnapshotAsync());
+            await Assert.ThrowsAsync<ObjectDisposedException>(() => service.GetSnapshotAsync(AdminId));
 
             // Assert
             var entry = Assert.Single(logger.Entries);
             Assert.Equal(LogLevel.Error, entry.Level);
+        }
+
+        // Роль перевіряється в сервісі: читач, бібліотекар і неактивний адміністратор не отримують дані всіх читачів
+        [Theory]
+        [MemberData(nameof(NotAllowedAdmins), MemberType = typeof(ServiceTestData))]
+        public async Task GetSnapshot_NotActiveAdmin_IsDeniedAndLogged(UserRole role, bool isActive)
+        {
+            // Arrange
+            using var db = TestDb.Create();
+            TestDb.AddUser(db, AdminEmail, role, isActive, fullName: AdminName, userId: AdminId);
+            var logger = new ListLogger<AdminDashboardService>();
+
+            // Act
+            await Assert.ThrowsAsync<UnauthorizedAccessException>(
+                () => new AdminDashboardService(db, logger).GetSnapshotAsync(AdminId));
+
+            // Assert: відмова — це попередження, а не збій програми
+            var entry = Assert.Single(logger.Entries);
+            Assert.Equal(LogLevel.Warning, entry.Level);
         }
     }
 }

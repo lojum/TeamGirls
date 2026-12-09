@@ -36,5 +36,8 @@ namespace SmartLib.Tests.TestData
             "%",
             "'; DROP TABLE books; --"
         };
+
+        // Надвеликий пошуковий запит (захист від перевантаження: BookService обрізає до MaxQueryLength)
+        public static readonly string HugeQuery = new('а', 10_000);
     }
 }
