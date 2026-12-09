@@ -175,6 +175,31 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
-      # Пробіли, відступи й порожні рядки за правилами .editorconfig
       - name: Check formatting
         run: dotnet format whitespace . --folder --verify-no-changes --verbosity normal
+
+  security-audit:
+    name: NuGet vulnerability audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore solution
+        run: dotnet restore SmartLib.sln
+
+      - name: Audit vulnerable NuGet packages
+        shell: pwsh
+        run: |
+          $output = dotnet list package --vulnerable --include-transitive 2>&1
+          Write-Output $output
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+          if ($output -match "has a vulnerable package") {
+            Write-Error "Vulnerable NuGet packages detected."
+            exit 1
+          }
